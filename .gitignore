@@ -1,0 +1,6 @@
+.godot/
+# builds: so a versao web vai para o git (o Dokploy publica a partir dela)
+builds/*
+!builds/.gdignore
+!builds/web/
+builds/web/*.zip

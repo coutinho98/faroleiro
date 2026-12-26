@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://scripts/raios.gdshader" id="raios"]
+[ext_resource type="Shader" path="res://scripts/composicao.gdshader" id="comp"]
+[ext_resource type="Script" path="res://scripts/jogo.gd" id="jogo"]
+[ext_resource type="Script" path="res://scripts/tela.gd" id="tela"]
+[ext_resource type="Script" path="res://scripts/interface.gd" id="ui"]
+[ext_resource type="Texture2D" path="res://arte/tremor.png" id="tremor"]
+[ext_resource type="AudioStream" path="res://som/baiao.wav" id="s_baiao"]
+[ext_resource type="AudioStream" path="res://som/mar.wav" id="s_mar"]
+[ext_resource type="AudioStream" path="res://som/queima.wav" id="s_queima"]
+[ext_resource type="AudioStream" path="res://som/morde.wav" id="s_morde"]
+[ext_resource type="AudioStream" path="res://som/cinza.wav" id="s_cinza"]
+[ext_resource type="AudioStream" path="res://som/coroa.wav" id="s_coroa"]
+[ext_resource type="AudioStream" path="res://som/barril.wav" id="s_barril"]
+[ext_resource type="AudioStream" path="res://som/fecha.wav" id="s_fecha"]
+
+[sub_resource type="ShaderMaterial" id="mraio"]
+shader = ExtResource("raios")
+
+[sub_resource type="ShaderMaterial" id="mcomp"]
+shader = ExtResource("comp")
+shader_parameter/tremor = ExtResource("tremor")
+
+[node name="Jogo" type="Node2D"]
+script = ExtResource("jogo")
+
+[node name="Luz" type="SubViewport" parent="."]
+disable_3d = true
+size = Vector2i(384, 216)
+render_target_update_mode = 4
+canvas_item_default_texture_filter = 0
+snap_2d_transforms_to_pixel = true
+
+[node name="Raios" type="ColorRect" parent="Luz"]
+material = SubResource("mraio")
+offset_right = 384.0
+offset_bottom = 216.0
+mouse_filter = 2
+
+[node name="Mundo" type="Node2D" parent="Luz"]
+script = ExtResource("tela")
+clara = true
+
+[node name="Escuro" type="SubViewport" parent="."]
+disable_3d = true
+size = Vector2i(384, 216)
+render_target_update_mode = 4
+canvas_item_default_texture_filter = 0
+snap_2d_transforms_to_pixel = true
+
+[node name="Mundo" type="Node2D" parent="Escuro"]
+script = ExtResource("tela")
+clara = false
+
+[node name="Composicao" type="ColorRect" parent="."]
+material = SubResource("mcomp")
+offset_right = 384.0
+offset_bottom = 216.0
+mouse_filter = 2
+
+[node name="Interface" type="Node2D" parent="."]
+script = ExtResource("ui")
+
+[node name="Musica" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_baiao")
+volume_db = -15.0
+
+[node name="Mar" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_mar")
+volume_db = -16.0
+
+[node name="Queima" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_queima")
+volume_db = -13.0
+
+[node name="Morde" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_morde")
+volume_db = -5.0
+
+[node name="Cinza" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_cinza")
+volume_db = -9.0
+
+[node name="Coroa" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_coroa")
+volume_db = -11.0
+
+[node name="Barril" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_barril")
+volume_db = -10.0
+
+[node name="Fecha" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("s_fecha")
+volume_db = -11.0
