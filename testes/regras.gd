@@ -34,7 +34,7 @@ func joga(j: Node, modo: int, semente: int, num := 1) -> Dictionary:
 			var nota := 999.0
 			var no_facho := false
 			for p in j.peixes:
-				if p.est == "queimar" or p.fundo > 0.5 or p.boca > (999.0 if modo == 2 else 180.0):
+				if p.est == "queimar" or p.fundo > 0.5 or p.boca > (999.0 if modo == 2 else 215.0):
 					continue
 				var n: float = (p.boca - p.para) / p.vel + p.vida - (1.5 if p.lit else 0.0)
 				if n < nota:
@@ -48,6 +48,8 @@ func joga(j: Node, modo: int, semente: int, num := 1) -> Dictionary:
 				mira = (alvo - j.OLHO).angle() + randfn(0.0, erro)
 			if modo >= 3:
 				foco = no_facho and nota < 4.0 and j.azeite > 40.0
+			if j.rei_vivo() and no_facho:  # contra o Rei todo mundo aprende a fixar
+				foco = j.azeite > 12.0
 				if (alvo == Vector2.INF) != j.fechado:
 					j.alternar_olho()
 		j.cmd = {"gira": 0.0, "alvo": mira, "foco": foco, "anda": 0.0, "remo": false, "conserta": false}
@@ -76,7 +78,7 @@ func decide(j: Node, modo: int) -> Dictionary:
 	var melhor := {}
 	var nota := 1.6 if modo > 2 else 1.0
 	for p in j.peixes:
-		if p.est == "queimar" or p.fundo > 0.5 or (p.lit and p.tipo == "rei-peixe" and p.vida < 0.7):
+		if p.est == "queimar" or p.fundo > 0.5 or (p.lit and p.tipo in ["peixao", "piaba"] and p.vida < 0.7):
 			continue
 		var n: float = (p.boca - p.para) / p.vel
 		if n < nota:
@@ -116,11 +118,11 @@ func _initialize() -> void:
 		confere("quem nao joga perde", serie(j, 0, 1) == 0)
 		confere("so varrer nao basta", serie(j, 1, 1) <= 10)
 		var nov := serie(j, 2, 1)
-		confere("noite 1: novato sofre mas as vezes consegue", nov >= 10 and nov <= 60)
+		confere("noite 1: novato passa mais do que perde", nov >= 60 and nov <= 95)
 		confere("noite 1: bom jogador passa", serie(j, 3, 1) >= 80)
 		confere("noite 1: so mexer o olho e pior", serie(j, 5, 1) <= 75)
 	if parte in ["tudo", "noite3"]:
-		confere("noite 3: novato quase nunca passa", serie(j, 2, 3) <= 25)
+		confere("noite 3: novato raramente passa", serie(j, 2, 3) <= 30)
 		var b3 := serie(j, 3, 3)
 		confere("noite 3: bom jogador sua", b3 >= 45 and b3 <= 90)
 	if parte in ["tudo", "noite5"]:
@@ -153,7 +155,7 @@ func _initialize() -> void:
 		confere("volta a tona uma vez so", p.fundo < 0.1 and p.mergulhos == 0)
 		# voador
 		j.comecar(); j.fechado = true; j.novo_voador(-1)
-		for i in 110: j.passo(0.05)
+		for i in 140: j.passo(0.05)
 		confere("voador solto tira uma pedra", j.pedras == j.pedras_max - 1 and j.danos == [-1])
 		j.comecar(); j.novo_voador(-1); p = j.peixes[0]; p.boca = 140.0
 		for i in 20:
@@ -167,7 +169,7 @@ func _initialize() -> void:
 		j.comecar(); j.fechado = true; j.cmd = parado.duplicate(); j.velho.x = 246.0; j.novo_peixe(1, 0.0)
 		p = j.peixes[0]; p.boca = p.para; p.espera = 9.0; j.cmd.remo = true; j.passo(0.05); j.cmd.remo = false
 		for i in 16: j.passo(0.05)
-		confere("remo empurra o Rei-Peixe", p.boca > p.para + 20.0 and p.vida < p.vida_max)
+		confere("remo empurra o peixao", p.boca > p.para + 20.0 and p.vida < p.vida_max)
 		j.comecar(); j.fechado = true; j.cmd = parado.duplicate(); j.velho.x = 250.0; j.novo_voador(1)
 		p = j.peixes[0]; p.boca = 94.0; j.cmd.remo = true; j.passo(0.05); j.cmd.remo = false
 		for i in 5: j.passo(0.05)
@@ -202,7 +204,7 @@ func _initialize() -> void:
 		var tecla := func(c: int) -> void:
 			var e := InputEventKey.new(); e.physical_keycode = c; e.pressed = true; root.push_input(e)
 		var clique := func(pos: Vector2) -> void:
-			var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = true; e.position = pos; e.global_position = pos; root.push_input(e, true)
+			var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = true; e.position = pos + j.MARGEM; e.global_position = pos + j.MARGEM; root.push_input(e, true)
 		clique.call(j.botao(1).get_center())
 		confere("botao Opcoes abre sem comecar a noite", op.aberta and j.fase == j.Fase.TITULO)
 		var antes_db := AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musica"))
@@ -215,9 +217,9 @@ func _initialize() -> void:
 		confere("cada som no seu canal", j.get_node("Musica").bus == "Musica" and j.get_node("Mar").bus == "Mar" and j.sons.remo.bus == "Efeitos")
 		tecla.call(KEY_TAB); tecla.call(KEY_TAB); tecla.call(KEY_RIGHT)
 		j.num = 1
-		confere("dificuldade muda a forca", op.aba == 2 and op.v.dif == 2 and is_equal_approx(j.forca(), 1.2 * 1.2))
+		confere("dificuldade muda a forca", op.aba == 2 and op.v.dif == 2 and is_equal_approx(j.forca(), 1.38 * 1.2))
 		op.mudar("tremor", 0); j.tremida = 1.0; j.efeitos(0.01)
-		confere("tremida zero nao treme", j.get_node("Composicao").position == Vector2.ZERO)
+		confere("tremida zero nao treme", j.get_node("Composicao").position == -j.MARGEM)
 		op.v = op.PADRAO.duplicate(); op.carregar()
 		confere("fica salvo no disco", op.v.efeitos == 3 and op.v.dif == 2 and op.v.tremor == 0)
 		clique.call(Vector2(192, op.linha_y(op.total() - 2) + 3))
@@ -238,11 +240,35 @@ func _initialize() -> void:
 		var mexeu := 0.0
 		for i in 4:
 			j.passo(0.02)
-			mexeu = maxf(mexeu, j.get_node("Composicao").position.length())
+			mexeu = maxf(mexeu, (j.get_node("Composicao").position + j.MARGEM).length())
 		confere("a pancada congela o jogo um instante", j.noite == nn)
 		confere("e a tela treme sem passar da moldura", mexeu >= 3.0 and mexeu <= 11.0)
 		for i in 40: j.prox_peixe = 99.0; j.passo(0.05)
-		confere("e tudo volta ao normal", j.noite > nn and j.get_node("Composicao").position == Vector2.ZERO and j.lascas.is_empty() and j.letreiros.is_empty())
+		confere("e tudo volta ao normal", j.noite > nn and j.get_node("Composicao").position == -j.MARGEM and j.lascas.is_empty() and j.letreiros.is_empty())
+		# piaba e Rei do Mar
+		j.num = 1; j.comecar(); confere("noite 1 abre so com piaba", j.chance_peixao(0.0) == 0.0 and j.chance_peixao(1.0) > 0.3 and not j.tem_rei())
+		j.fechado = true; j.cmd = parado.duplicate(); j.velho.x = 250.0; j.nova_piaba(1, 0.0)
+		p = j.peixes[0]; p.boca = p.para; p.espera = 9.0; j.cmd.remo = true; j.passo(0.05); j.cmd.remo = false
+		for i in 12: j.prox_peixe = 99.0; j.passo(0.05)
+		confere("remo derruba a piaba", p.est == "queimar")
+		for i in 40: j.prox_peixe = 99.0; j.passo(0.05)
+		confere("e o olho dela vai para o farol", j.olhos == 1 and j.coroas == 0)
+		j.num = 3; j.comecar(); j.cmd = parado.duplicate(); j.noite = j.duracao * 0.7; j.mares = 1; j.prox_peixe = 99.0; j.prox_voador = 99.0; j.passo(0.01)
+		confere("o Rei vem na noite 3", j.rei_vivo() and j.peixes[0].coroas == 3)
+		p = j.peixes[0]; j.noite = j.duracao - 0.1; j.fechado = true
+		for i in 20: j.prox_peixe = 99.0; j.prox_voador = 99.0; j.passo(0.05)
+		confere("nao amanhece com o Rei vivo", j.fase == j.Fase.NOITE)
+		j.fechado = false; var l0: int = p.lado; var trocou := false; j.cmd.foco = true
+		for i in 900:
+			if j.fase != j.Fase.NOITE: break
+			j.azeite = 100.0; j.pedras = 6; j.prox_peixe = 99.0; j.prox_voador = 99.0
+			j.angulo = (j.centro(p) - j.OLHO).angle(); j.cmd.alvo = j.angulo; j.passo(0.05)
+			trocou = trocou or (p.coroas == 2 and p.lado == -l0)
+		confere("sem uma coroa ele volta do outro lado", trocou)
+		confere("tres coroas a menos, o Rei cai e amanhece", j.fase == j.Fase.VITORIA and p.coroas == 0)
+		for i in 40: j.passo(0.05)
+		confere("as coroas ficam com o farol", j.coroas == 3)
+		j.coroas = 0; j.num = 1
 		# mare
 		j.comecar(); j.noite = j.duracao * 0.45; j.passo(0.01)
 		confere("mare cheia chama os dois lados", j.mares == 1 and j.fila.size() == 4)

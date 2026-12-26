@@ -3,7 +3,7 @@ shader_type canvas_item;
 uniform sampler2D luz : filter_nearest;
 uniform sampler2D escuro : filter_nearest;
 uniform sampler2D tremor : filter_nearest;
-uniform vec2 olho = vec2(192.0, 51.0);
+uniform vec2 olho = vec2(240.0, 91.0);
 uniform float angulo = 1.57;
 uniform float abertura = 0.24;
 uniform float ligado = 1.0;
@@ -11,11 +11,11 @@ uniform float quadro = 0.0;
 uniform float aurora = 0.0;
 uniform vec3 estouro = vec3(0.0); // x, y, raio da estrela de impacto
 uniform vec3 lampiao = vec3(0.0); // x, y, raio
-const vec2 TELA = vec2(384.0, 216.0);
+const vec2 TELA = vec2(480.0, 270.0);
 void fragment() {
 	vec2 p = floor(UV * TELA);
 	float k = mod(floor(quadro / 4.0), 3.0);
-	vec3 t = texture(tremor, (vec2(p.x + k * 384.0, p.y) + 0.5) / vec2(1152.0, 216.0)).rgb * 2.55;
+	vec3 t = texture(tremor, (vec2(p.x + k * 480.0, p.y) + 0.5) / vec2(1440.0, 270.0)).rgb * 2.55;
 	p = clamp(p + floor(t.rg + 0.5) - 1.0, vec2(0.0), TELA - 1.0);
 	vec2 d = p - olho;
 	vec2 e = vec2(cos(angulo), sin(angulo));

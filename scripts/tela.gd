@@ -8,7 +8,7 @@ var tex := {}
 
 func _ready() -> void:
 	var v := "luz" if clara else "escuro"
-	for n in ["farol", "faroleiro", "rei-peixe", "peixe-voador", "faroleiro-acoes", "ilha", "barril", "coroa", "onda0", "onda1", "onda2", "onda3"]:
+	for n in ["farol", "faroleiro", "piaba", "peixao", "rei", "peixe-voador", "faroleiro-acoes", "ilha", "barril", "coroa", "olho", "onda0", "onda1", "onda2", "onda3"]:
 		tex[n] = load("res://arte/%s-%s.png" % [n, v])
 	tex.ceu = load("res://arte/ceu-escuro.png")
 	tex.sol = load("res://arte/sol.png")
@@ -47,10 +47,10 @@ func _draw() -> void:
 	var t: float = jogo.tempo
 	if clara:
 		if jogo.aurora > 0.0:
-			draw_texture(tex.sol, Vector2(8, roundf(lerpf(150, 40, ease(clampf(jogo.fim_t / 3.0, 0, 1), 0.35)))))
+			draw_texture(tex.sol, Vector2(-24, roundf(lerpf(150, 40, ease(clampf(jogo.fim_t / 3.0, 0, 1), 0.35)))))
 	else:
-		draw_texture(tex.ceu, Vector2.ZERO)
-	draw_texture(tex.ilha, Vector2.ZERO)
+		draw_texture(tex.ceu, -jogo.MARGEM)
+	draw_texture(tex.ilha, -jogo.MARGEM)
 	# farol: o olho acompanha o facho
 	var q := 13
 	if jogo.piscada > 0.0:
@@ -73,8 +73,12 @@ func _draw() -> void:
 		var x: float = 192.0 + p.lado * p.boca
 		if p.tipo == "peixe-voador":
 			quadro("peixe-voador", p.q, Vector2(x - 53.0 if p.lado < 0 else x - 3.0, jogo.altura(p) - 24.0), p.lado > 0)
+		elif p.tipo == "piaba":
+			quadro("piaba", p.q, Vector2(x - 42.0 if p.lado < 0 else x - 6.0, 148 + p.fundo * 40.0), p.lado > 0)
+		elif p.tipo == "peixao":
+			quadro("peixao", p.q, Vector2(x - 98.0 if p.lado < 0 else x - 14.0, 106 + p.fundo * 54.0), p.lado > 0)
 		else:
-			quadro("rei-peixe", p.q, Vector2(x - 98.0 if p.lado < 0 else x - 14.0, 106 + p.fundo * 54.0), p.lado > 0)
+			o_rei(p, x)
 	onda(1, t)
 	for b in jogo.barris:
 		if b.vida > 2.0 or fmod(b.vida, 0.3) > 0.12:
@@ -89,6 +93,18 @@ func _draw() -> void:
 		var pos := de.lerp(ate, k) + Vector2(0, -sin(k * PI) * 26)
 		var im: Texture2D = tex[v.tipo]
 		draw_texture(im, (pos - im.get_size() * 0.5).round())
+
+
+func o_rei(p: Dictionary, x: float) -> void:
+	var larg: float = jogo.arte.rei.w - 8.0
+	var nariz := 98.0 * 1.65
+	quadro("rei", p.q, Vector2(x - nariz if p.lado < 0 else x - (larg - nariz), 188.0 - 82.0 * 1.65 + p.fundo * 130.0), p.lado > 0)
+	if p.est == "queimar":
+		return
+	var topo: Vector2 = jogo.topo_rei(p)
+	for i in p.coroas:
+		var bamba: float = sin(jogo.tempo * 5.0 + i) * (0.6 + i * 0.7)
+		draw_texture(tex.coroa, (topo + Vector2(-16.0 + bamba, -21.0 - i * 13.0)).round())
 
 
 func as_lascas() -> void:
@@ -122,4 +138,4 @@ func onda(i: int, t: float) -> void:
 	var o: Array = jogo.arte.ondas[i]
 	var larg: float = o[1]
 	var passo := t * larg / 5.0 * (1.0 if i % 2 else -1.0)
-	draw_texture(tex["onda%d" % i], Vector2(floorf(fposmod(passo, larg)) - larg, o[0] + roundf(sin(t * 1.25 + i * 1.6) * 1.5)))
+	draw_texture(tex["onda%d" % i], Vector2(floorf(fposmod(passo, larg)) - larg - jogo.MARGEM.x, o[0] + roundf(sin(t * 1.25 + i * 1.6) * 1.5)))

@@ -7,14 +7,14 @@ const PASSO := 14.0
 const XV := 204.0                 ## onde comecam os valores
 var PADRAO := {
 	"geral": 10, "musica": 8, "efeitos": 8, "mar": 8,
-	"cheia": 0 if OS.has_feature("web") else 1, "janela": 1, "escala": 0, "vsync": 1,
+	"cheia": 0 if OS.has_feature("web") else 1, "janela": 1, "escala": 1, "vsync": 1,
 	"dif": 1, "tremor": 5, "pausa": 1, "clarao": 1,
 }
 const GANHO := {"geral": 0.0, "musica": 9.0, "efeitos": 6.0, "mar": 5.0}  ## dB a mais em cada canal
 const ABAS := ["Som", "Vídeo", "Jogo", "Teclas"]
 const LINHAS := [
 	[["geral", "Volume geral"], ["musica", "Música"], ["efeitos", "Efeitos"], ["mar", "Som do mar"]],
-	[["cheia", "Tela", ["Janela", "Cheia"]], ["janela", "Tamanho da janela", ["768 x 432", "1152 x 648", "1536 x 864", "1920 x 1080"]],
+	[["cheia", "Tela", ["Janela", "Cheia"]], ["janela", "Tamanho da janela", ["960 x 540", "1440 x 810", "1920 x 1080"]],
 		["escala", "Escala", ["Pixel exato", "Preencher"]], ["vsync", "Sincronia vertical", ["Não", "Sim"]]],
 	[["dif", "Dificuldade", ["Fácil", "Normal", "Difícil"]], ["tremor", "Tremida da tela"],
 		["pausa", "Pausa no golpe", ["Não", "Sim"]], ["clarao", "Clarões", ["Não", "Sim"]]],
@@ -105,7 +105,7 @@ func aplicar(id: String) -> void:
 				if OS.has_feature("web"):
 					return  # quem manda no tamanho e a pagina
 				var livre := DisplayServer.screen_get_usable_rect(w.current_screen)
-				var t: Vector2i = Vector2i(384, 216) * (v.janela + 2)
+				var t: Vector2i = Vector2i(480, 270) * (v.janela + 2)
 				w.size = t.min(livre.size)
 				w.position = livre.position + (livre.size - w.size) / 2
 		"escala": w.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL if v.escala == 1 else Window.CONTENT_SCALE_STRETCH_INTEGER
@@ -176,7 +176,7 @@ func _input(ev: InputEvent) -> void:
 	if not aberta:
 		return
 	if ev is InputEventMouse:
-		var p: Vector2 = ev.position
+		var p: Vector2 = jogo.make_input_local(ev).position
 		var clicou: bool = ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT
 		var arrasta: bool = ev is InputEventMouseMotion and ev.button_mask & MOUSE_BUTTON_MASK_LEFT
 		for i in total():

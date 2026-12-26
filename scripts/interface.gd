@@ -11,6 +11,10 @@ const NOITE := Color8(62, 92, 128)
 var moldura: Texture2D = preload("res://arte/moldura.png")
 var fonte: Texture2D = preload("res://arte/fonte.png")
 var coroa: Texture2D = preload("res://arte/coroa-escuro.png")
+var olho: Texture2D = preload("res://arte/olho-escuro.png")
+const ESQ := Vector2(-48, -40)    ## cantos da tela larga
+const DIR := Vector2(48, -40)
+const BAIXO := Vector2(0, 14)
 
 
 func _process(_dt: float) -> void:
@@ -46,9 +50,9 @@ func _draw() -> void:
 	if jogo.arte.is_empty():
 		return
 	os_letreiros()
-	draw_texture(moldura, Vector2.ZERO)
+	draw_texture(moldura, -jogo.MARGEM)
 	if jogo.susto > 0.0 and fmod(jogo.susto, 0.14) > 0.05:
-		for r in [Rect2(0, 0, 384, 9), Rect2(0, 207, 384, 9), Rect2(0, 0, 9, 216), Rect2(375, 0, 9, 216)]:
+		for r in [Rect2(-48, -40, 480, 9), Rect2(-48, 221, 480, 9), Rect2(-48, -40, 9, 270), Rect2(423, -40, 9, 270)]:
 			draw_rect(r, VERMELHO)
 	if jogo.opcoes.aberta:
 		jogo.opcoes.desenhar(self)
@@ -56,7 +60,7 @@ func _draw() -> void:
 	match jogo.fase:
 		jogo.Fase.TITULO:
 			titulo()
-			texto("V" + str(ProjectSettings.get_setting("application/config/version", "")), 15, 15, PAPEL, 1, false)
+			texto("V" + str(ProjectSettings.get_setting("application/config/version", "")), -33, -25, PAPEL, 1, false)
 			for i in [1, 2]:
 				var r: Rect2 = jogo.botao(i)
 				if not r.has_area():
@@ -77,14 +81,17 @@ func _draw() -> void:
 				texto(["Continuar", "Opções", "Sair"][i], 192, r.position.y + 4, PAPEL if i == jogo.menu_sel else TINTA)
 		jogo.Fase.VITORIA:
 			if jogo.fim_t > 1.6:
-				folheto("Clareou!", ["Clareou, cantou o galo,", "foi-se embora a escuridão.", "Quem tem olho que não dorme", "guarda a ilha e guarda o chão."])
+				if jogo.tem_rei():
+					folheto("Caiu o rei!", ["Três coroas tinha o rei,", "três coroas foi perder.", "Quem governa a noite toda", "não governa o amanhecer."])
+				else:
+					folheto("Clareou!", ["Clareou, cantou o galo,", "foi-se embora a escuridão.", "Quem tem olho que não dorme", "guarda a ilha e guarda o chão."])
 		jogo.Fase.DERROTA:
 			if jogo.fim_t > 1.2:
 				folheto("Escuridão", ["Apagou-se o olho aceso,", "veio o peixe e fez jantar.", "Mas cordel que acaba triste", "a gente torna a contar."])
 
 
 func titulo() -> void:
-	draw_set_transform(Vector2(0, 27))
+	draw_set_transform(Vector2(-22, 14))
 	caixa(Rect2(12, 40, 170, 136))
 	texto("O", 97, 48, TINTA)
 	for d in [Vector2(1, 1)]:
@@ -108,7 +115,7 @@ func folheto(nome: String, v: Array) -> void:
 	texto(nome, 192, 64, VERMELHO, 2)
 	for i in 4:
 		texto(v[i], 192, 88 + i * 11, TINTA)
-	texto("Noite %d   Coroas: %d" % [jogo.num, jogo.coroas], 192, 138, NOITE)
+	texto("Noite %d   Peixes: %d" % [jogo.num, jogo.olhos] + ("   Coroas: %d" % jogo.coroas if jogo.coroas > 0 else ""), 192, 138, NOITE)
 	if fmod(jogo.tempo, 1.0) < 0.7:
 		texto("Clique: noite %d" % (jogo.num + 1) if jogo.fase == jogo.Fase.VITORIA else "Clique: tentar de novo", 192, 152, VERMELHO)
 
@@ -120,7 +127,7 @@ func os_letreiros() -> void:
 		var e: int = l.e
 		if e == 2 and l.t < 0.06:
 			e = 3
-		var x: float = clampf(l.p.x, 40, 344)
+		var x: float = clampf(l.p.x, -8, 392)
 		var y: float = roundf(l.p.y - ease(k, 0.4) * 16.0)
 		if k > 0.75 and fmod(l.t, 0.08) < 0.04:
 			continue
@@ -130,6 +137,7 @@ func os_letreiros() -> void:
 
 
 func marcadores() -> void:
+	draw_set_transform(ESQ)
 	# azeite
 	var baixo: bool = jogo.azeite < 25.0 and fmod(jogo.tempo, 0.5) < 0.25
 	draw_rect(Rect2(13, 13, 72, 13), TINTA)
@@ -147,6 +155,7 @@ func marcadores() -> void:
 		aviso = "Azeite"
 	texto(aviso, 15, 30, PAPEL, 1, false)
 	# pedras da ilha
+	draw_set_transform(DIR)
 	for i in jogo.pedras_max:
 		var r := Rect2(299 + i * 12, 14, 10, 8)
 		draw_rect(r.grow(1), TINTA)
@@ -156,9 +165,13 @@ func marcadores() -> void:
 			draw_line(r.position + Vector2(5, 3), r.position + Vector2(8, 3), TINTA)
 		else:
 			draw_rect(Rect2(r.position + Vector2(0.5, 0.5), r.size - Vector2(1, 1)), NOITE, false)
-	draw_texture(coroa, Vector2(246, 6 - roundf(sin(jogo.pulo_coroa * PI) * 5.0)))
-	texto(str(jogo.coroas), 277, 15, PAPEL if jogo.pulo_coroa > 0.4 else AMBAR, 1, false)
+	draw_texture(olho, Vector2(244, 8 - roundf(sin(jogo.pulo_coroa * PI) * 5.0)))
+	texto(str(jogo.olhos), 274, 15, PAPEL if jogo.pulo_coroa > 0.4 else AMBAR, 1, false)
+	if jogo.coroas > 0:
+		draw_texture(coroa, Vector2(242, 24))
+		texto(str(jogo.coroas), 274, 36, AMBAR, 1, false)
 	# a noite que passa: a lua anda ate o sol
+	draw_set_transform(BAIXO)
 	var k: float = clampf(jogo.noite / jogo.duracao, 0, 1)
 	draw_rect(Rect2(134, 206, 116, 10), TINTA)
 	var x := roundf(142 + k * 100.0)
@@ -168,7 +181,14 @@ func marcadores() -> void:
 	draw_circle(Vector2(x, 211), 4, TINTA)
 	draw_circle(Vector2(x, 211), 3, PAPEL)
 	draw_circle(Vector2(x + 1, 210), 2, TINTA)
-	if jogo.aviso_mare > 0.0:
+	draw_set_transform(Vector2.ZERO)
+	o_chefe()
+	if jogo.aviso_rei > 0.0:
+		if fmod(jogo.aviso_rei, 0.5) < 0.36:
+			draw_rect(Rect2(98, 70, 188, 26), TINTA)
+			draw_rect(Rect2(100, 72, 184, 22), VERMELHO)
+			texto("O Rei do Mar!", 192, 76, PAPEL, 2)
+	elif jogo.aviso_mare > 0.0:
 		if fmod(jogo.aviso_mare, 0.5) < 0.36:
 			draw_rect(Rect2(118, 70, 148, 26), TINTA)
 			draw_rect(Rect2(120, 72, 144, 22), VERMELHO)
@@ -194,5 +214,26 @@ func marcadores() -> void:
 		var dicas := ["Mouse: mantenha o olhar no peixe até queimar", "A/D: ande.  Espaço: bata com o remo", "Ilumine o barril, busque na praia, leve à porta", "Botão direito: fechar o olho e poupar azeite"]
 		var dica: String = dicas[int(jogo.noite / 6.5)]
 		var w := largura(dica.to_upper()) + 12
-		draw_rect(Rect2(192 - w / 2.0, 188, w, 14), TINTA)
-		texto(dica, 192, 192, PAPEL)
+		draw_rect(Rect2(192 - w / 2.0, 200, w, 14), TINTA)
+		texto(dica, 192, 204, PAPEL)
+	elif jogo.rei_vivo() and jogo.aviso_rei <= 0.0 and jogo.num == jogo.noites_do_rei:
+		draw_rect(Rect2(82, 200, 220, 14), TINTA)
+		texto("Segure o clique no Rei e arranque as coroas", 192, 204, PAPEL)
+
+
+## nome, vida da coroa da vez e quantas faltam
+func o_chefe() -> void:
+	for p in jogo.peixes:
+		if p.tipo != "rei" or p.est == "queimar":
+			continue
+		draw_rect(Rect2(112, -27, 160, 11), TINTA)
+		draw_rect(Rect2(113, -26, 158, 9), PAPEL, false)
+		draw_rect(Rect2(115, -24, roundf(154.0 * clampf(p.vida / p.vida_max, 0, 1)), 5), AMBAR if p.lit and jogo.foco else VERMELHO)
+		var s := "Rei do Mar"
+		var w := largura(s.to_upper())
+		draw_rect(Rect2(112, -15, w + 58, 13), TINTA)
+		texto(s, 116, -12, PAPEL, 1, false)
+		for i in 3:
+			var x := 124.0 + w + i * 15.0
+			var c := PackedVector2Array([Vector2(x, -5), Vector2(x - 1, -12), Vector2(x + 3, -9), Vector2(x + 5, -13), Vector2(x + 7, -9), Vector2(x + 11, -12), Vector2(x + 10, -5)])
+			draw_colored_polygon(c, AMBAR if i < p.coroas else NOITE)

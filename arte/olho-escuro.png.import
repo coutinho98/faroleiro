@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nsljwr4s8ik4"
-path="res://.godot/imported/rei-peixe-luz.png-0e70f079388cfa2f28016bf6a454888f.ctex"
+uid="uid://bibkgfbfw3sgn"
+path="res://.godot/imported/olho-escuro.png-8c20d706efe5b79243bb47b3cea5fff4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://arte/rei-peixe-luz.png"
-dest_files=["res://.godot/imported/rei-peixe-luz.png-0e70f079388cfa2f28016bf6a454888f.ctex"]
+source_file="res://arte/olho-escuro.png"
+dest_files=["res://.godot/imported/olho-escuro.png-8c20d706efe5b79243bb47b3cea5fff4.ctex"]
 
 [params]
 

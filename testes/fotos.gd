@@ -26,7 +26,7 @@ func _initialize() -> void:
 	j.pausar()
 	await foto(j, "p-pausa")
 	j.pausar()
-	j.novo_peixe(-1, 0.4); j.novo_peixe(1, 0.4); j.novo_peixe(1, 0.4)
+	j.novo_peixe(-1, 0.4); j.novo_peixe(1, 0.4); j.nova_piaba(1, 0.4)
 	j.peixes[0].boca = 100.0; j.peixes[1].boca = 82.0; j.peixes[2].boca = 170.0
 	j.barris.append({"x": 330.0, "lado": 1, "luz": 0.0, "vida": 14.0, "lit": false, "seco": false})
 	j.cmd = {"gira": 0.0, "alvo": (j.centro(j.peixes[1]) - j.OLHO).angle(), "foco": false, "anda": 0.0, "remo": false, "conserta": false}
@@ -46,6 +46,29 @@ func _initialize() -> void:
 	j.noite = 8.0
 	for i in 12: j.passo(0.05)
 	await foto(j, "4-fechado")
+	# o Rei do Mar
+	j.num = 3; j.comecar(); j.noite = 70.0; j.mares = 1; j.rei_veio = true; j.novo_rei(1); j.nova_piaba(-1, 0.5); j.prox_peixe = 99.0; j.prox_voador = 99.0
+	var r: Dictionary = j.peixes[0]; r.boca = 110.0; j.peixes[1].boca = 120.0; j.aviso_rei = 0.0; j.fechado = false
+	j.angulo = 2.6; j.cmd.alvo = 2.6
+	for i in 10: j.passo(0.05)
+	await foto(j, "r-escuro")
+	j.angulo = (j.centro(r) - j.OLHO).angle(); j.cmd.alvo = j.angulo; j.cmd.foco = true
+	for i in 12: j.passo(0.05)
+	await foto(j, "r-luz")
+	for i in 100:
+		j.cmd.alvo = (j.centro(r) - j.OLHO).angle()
+		j.passo(0.05)
+		if r.coroas < 3: break
+	j.congela = 0.0
+	for i in 5: j.passo(0.03)
+	await foto(j, "r-coroa")
+	r.fundo = 0.0; r.mergulho = 0.0; r.troca = false; r.boca = 95.0; r.espera = 0.0; j.fechado = true
+	for i in 60:
+		j.passo(0.03)
+		if r.mordeu: break
+	j.congela = 0.0; j.passo(0.02)
+	await foto(j, "r-morde")
+	j.fechado = false; j.cmd.foco = false
 	# o velho trabalhando
 	j.num = 1; j.comecar(); j.noite = 14.0; j.prox_peixe = 99.0; j.prox_voador = 99.0
 	j.novo_peixe(1, 0.0); j.peixes[0].boca = j.peixes[0].para; j.peixes[0].espera = 9.0
